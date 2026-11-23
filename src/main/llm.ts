@@ -1,5 +1,6 @@
 import type { Config } from './config';
 import type { FocusContext } from './context';
+import { apiFetch } from './http';
 
 const POLISH_SYSTEM = `你是一个语音转写的润色器。把用户口述的转写文本整理成可直接使用的文字：
 - 补全标点，按语义分段
@@ -17,7 +18,7 @@ const COMMAND_SYSTEM = `你是文本编辑助手。用户会给你一段【选�
 async function chat(cfg: Config, system: string, user: string): Promise<string> {
   if (!cfg.llmKey) throw new Error('还没填 LLM API Key（设置里填 DeepSeek key）');
   const base = cfg.llmBaseUrl.replace(/\/+$/, '');
-  const res = await fetch(`${base}/chat/completions`, {
+  const res = await apiFetch(`${base}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.llmKey}` },
     body: JSON.stringify({

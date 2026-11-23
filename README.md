@@ -76,6 +76,19 @@ src/renderer/    recorder（录音）/ overlay（悬浮条）/ settings（设置
   history.json   历史记录
 ```
 
+## 网络 / 代理
+
+API 请求走 Electron 的 `net`（Chromium 网络栈），**自动跟随系统代理**。
+如果你的机器需要代理才能访问 api.groq.com（国内常见），只要系统代理是开的就会自动生效；
+Node 的 `fetch` 不走系统代理，所以这里特意没有用它。
+
+自检命令：
+
+```bash
+curl -x http://127.0.0.1:<你的代理端口> https://api.groq.com/openai/v1/models
+# 返回 401 Invalid API Key 说明网络通了；返回 403 Forbidden 说明被墙
+```
+
 ## 已知限制
 
 - 只支持 macOS（依赖 `osascript` 做粘贴与读取选区）

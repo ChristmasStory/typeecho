@@ -365,7 +365,7 @@ function applyConfig(cfg: Config) {
       },
     });
     if (!started) {
-      // uiohook unavailable: keep the toggle shortcut as the only trigger.
+      notify(`「按住 ${cfg.pttKey} 说话」没启用：需要「输入监控」权限。可先用 ${cfg.toggleHotkey}。`);
     }
   }
 
@@ -439,6 +439,27 @@ if (!gotLock) {
     createOverlay();
     applyConfig(getConfig());
     if (process.argv.includes('--settings') || !getConfig().sttKey) openSettings();
+
+    if (process.env.TYPECHO_DEBUG) {
+      (globalThis as any).__te = {
+        config: () => {
+          const c = getConfig();
+          return { ...c, sttKey: `len:${c.sttKey.length}`, llmKey: `len:${c.llmKey.length}` };
+        },
+        sttFile: async (file: string) => {
+          const buf = fs.readFileSync(file);
+          const ext = path.extname(file).slice(1).toLowerCase();
+          const mime = ext === 'wav' ? 'audio/wav' : ext === 'mp3' ? 'audio/mpeg' : 'audio/webm';
+          return transcribe(buf, getConfig(), { filename: path.basename(file), mime });
+        },
+        polish: (text: string) => polish(text, getConfig(), { app: 'Test', title: '' }),
+        accessibility: () =>
+          process.platform === 'darwin' ? systemPreferences.isTrustedAccessibilityClient(false) : true,
+        mic: () => (process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted'),
+        insert: (text: string) => insertText(text),
+        command: (sel: string, ins: string) => runCommand(sel, ins, getConfig()),
+      };
+    }
   });
 
   // Menu-bar app: keep running with no windows open.
