@@ -1,0 +1,20 @@
+{
+  "name": "typeecho",
+  "productName": "TypeEcho",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Push-to-talk dictation for macOS, in the spirit of Typeless",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.renderer.json && node scripts/copy-html.mjs",
+    "start": "npm run build && electron .",
+    "dev": "npm run build && electron . --dev"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "typescript": "^5.7.2"
+  },
+  "optionalDependencies": {
+    "uiohook-napi": "^1.5.4"
+  }
+}

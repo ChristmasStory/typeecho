@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>TypeEcho 设置</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #16171b;
+        --card: #1e2026;
+        --line: #2b2e36;
+        --text: #e8e9ee;
+        --muted: #9aa0ac;
+        --accent: #4c8dff;
+        --ok: #48d17a;
+        --bad: #ff6b6b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 13px/1.5 -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+        padding: 20px 22px 40px;
+      }
+      h1 { font-size: 16px; margin: 0 0 4px; font-weight: 600; }
+      .sub { color: var(--muted); margin-bottom: 18px; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+      }
+      .card h2 { font-size: 13px; margin: 0 0 12px; color: var(--muted); font-weight: 600; letter-spacing: 0.02em; }
+      .row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+      .row:last-child { margin-bottom: 0; }
+      label.f { width: 120px; color: var(--muted); flex: none; }
+      input[type='text'], input[type='password'], select {
+        flex: 1;
+        background: #14151a;
+        border: 1px solid var(--line);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 7px 10px;
+        font: inherit;
+        outline: none;
+      }
+      input:focus, select:focus { border-color: var(--accent); }
+      .check { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+      .check input { accent-color: var(--accent); }
+      .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+      .status { display: flex; gap: 18px; flex-wrap: wrap; }
+      .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #22242b; }
+      .pill b { font-weight: 600; }
+      .ok { color: var(--ok); }
+      .bad { color: var(--bad); }
+      button {
+        background: var(--accent);
+        color: white;
+        border: 0;
+        border-radius: 9px;
+        padding: 8px 16px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.ghost { background: #262932; color: var(--text); font-weight: 500; }
+      button:active { transform: translateY(1px); }
+      .actions { display: flex; gap: 10px; align-items: center; margin: 18px 0 8px; }
+      .toast { color: var(--ok); opacity: 0; transition: opacity 0.2s; }
+      .toast.show { opacity: 1; }
+      .hist { max-height: 240px; overflow: auto; }
+      .item { padding: 9px 0; border-bottom: 1px solid var(--line); }
+      .item:last-child { border-bottom: 0; }
+      .item .meta { color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+      .item .txt { white-space: pre-wrap; }
+      .empty { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <h1>TypeEcho</h1>
+    <div class="sub">按住说话 → 转写 → 自动粘贴。所有 key 只保存在本机（macOS Keychain 加密）。</div>
+
+    <div class="card">
+      <h2>权限状态</h2>
+      <div class="status" id="status"></div>
+      <div class="hint">没有辅助功能权限就无法自动粘贴，会退化成「复制到剪贴板」。</div>
+    </div>
+
+    <div class="card">
+      <h2>语音识别（Groq / OpenAI 兼容）</h2>
+      <div class="row"><label class="f">Base URL</label><input id="sttBaseUrl" type="text" /></div>
+      <div class="row"><label class="f">模型</label><input id="sttModel" type="text" /></div>
+      <div class="row"><label class="f">API Key</label><input id="sttKey" type="password" placeholder="gsk_…" /></div>
+      <div class="row"><label class="f">语言</label>
+        <select id="language">
+          <option value="zh">中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="auto">自动</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>润色 / 改写（DeepSeek / OpenAI 兼容）</h2>
+      <div class="row"><label class="f">Base URL</label><input id="llmBaseUrl" type="text" /></div>
+      <div class="row"><label class="f">模型</label><input id="llmModel" type="text" /></div>
+      <div class="row"><label class="f">API Key</label><input id="llmKey" type="password" placeholder="sk-…" /></div>
+      <label class="check"><input id="polish" type="checkbox" /> 启润色（去口头禅、补标点）</label>
+      <label class="check"><input id="commandMode" type="checkbox" /> 指令模式（有选中文字时，把话当指令改写选区）</label>
+    </div>
+
+    <div class="card">
+      <h2>触发方式</h2>
+      <div class="row"><label class="f">快捷键</label><input id="toggleHotkey" type="text" /></div>
+      <label class="check"><input id="pttEnabled" type="checkbox" /> 按住说话（需要输入监控权限）</label>
+      <div class="row"><label class="f">按住哪个键</label>
+        <select id="pttKey"></select>
+      </div>
+      <label class="check"><input id="launchAtLogin" type="checkbox" /> 开机自启</label>
+    </div>
+
+    <div class="actions">
+      <button id="save">保存</button>
+      <button id="quit" class="ghost">退出 TypeEcho</button>
+      <span id="toast" class="toast">已保存</span>
+    </div>
+
+    <div class="card">
+      <h2>历史记录</h2>
+      <div class="hist" id="hist"></div>
+      <div class="row" style="margin-top: 10px">
+        <button id="clear" class="ghost">清空历史</button>
+      </div>
+    </div>
+
+    <script type="module" src="./settings.js"></script>
+  </body>
+</html>
