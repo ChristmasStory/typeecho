@@ -1,7 +1,7 @@
 {
   "name": "typeecho",
   "productName": "TypeEcho",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Push-to-talk dictation for macOS, in the spirit of Typeless",
   "main": "dist/main/index.js",
@@ -17,6 +17,7 @@
     "typescript": "^5.7.2"
   },
   "optionalDependencies": {
+    "koffi": "^3.5.0",
     "uiohook-napi": "^1.5.4"
   }
 }

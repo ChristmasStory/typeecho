@@ -19,6 +19,15 @@ import { transcribe } from './stt';
 import { polish, runCommand } from './llm';
 import { initHistory, addHistory, listHistory, clearHistory } from './history';
 import { registerToggle, startPtt, stopPtt } from './hotkeys';
+import {
+  accessibilityGranted,
+  ensureAccessibility,
+  ensureMicPermission,
+  inputMonitoringStatus,
+  micStatus,
+  openPrivacyPane,
+  requestAllPermissions,
+} from './permissions';
 
 type State = 'idle' | 'recording' | 'busy';
 
@@ -196,29 +205,6 @@ function notify(body: string, title = 'TypeEcho') {
 /* ------------------------------------------------------------------ */
 /* recording pipeline                                                  */
 /* ------------------------------------------------------------------ */
-
-async function ensureMicPermission(): Promise<boolean> {
-  if (process.platform !== 'darwin') return true;
-  try {
-    const status = systemPreferences.getMediaAccessStatus('microphone');
-    if (status === 'granted') return true;
-    return await systemPreferences.askForMediaAccess('microphone');
-  } catch {
-    return true;
-  }
-}
-
-function ensureAccessibility(): boolean {
-  if (process.platform !== 'darwin') return true;
-  try {
-    if (systemPreferences.isTrustedAccessibilityClient(false)) return true;
-    // Show the system prompt once; the user has to toggle it in System Settings.
-    systemPreferences.isTrustedAccessibilityClient(true);
-    return false;
-  } catch {
-    return true;
-  }
-}
 
 function toggle() {
   if (state === 'idle') void startRecording();
@@ -414,11 +400,21 @@ function registerIpc() {
   ipcMain.handle('app:info', () => ({
     version: app.getVersion(),
     configPath: app.getPath('userData'),
-    accessibility: process.platform === 'darwin' ? systemPreferences.isTrustedAccessibilityClient(false) : true,
-    mic: process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted',
+    accessibility: accessibilityGranted(),
+    mic: micStatus(),
+    inputMonitoring: inputMonitoringStatus(),
     pttAvailable: true,
     lastText,
   }));
+  ipcMain.handle('permissions:request', async () => {
+    await requestAllPermissions();
+    return {
+      accessibility: accessibilityGranted(),
+      mic: micStatus(),
+      inputMonitoring: inputMonitoringStatus(),
+    };
+  });
+  ipcMain.on('permissions:open', (_e, kind: string) => openPrivacyPane(kind));
   ipcMain.on('app:quit', () => app.quit());
   ipcMain.on('settings:open', () => openSettings());
 }
@@ -452,7 +448,22 @@ if (!gotLock) {
     createRecorder();
     createOverlay();
     applyConfig(getConfig());
-    if (process.argv.includes('--settings') || !getConfig().sttKey) openSettings();
+    const missingPermissions =
+      process.platform === 'darwin' &&
+      (micStatus() !== 'granted' || !accessibilityGranted() || inputMonitoringStatus() === false);
+    if (process.argv.includes('--settings') || !getConfig().sttKey || missingPermissions) openSettings();
+
+    // 首次启动自动弹出系统授权申请（之后也可以在设置页里重新申请）。
+    let permissionFlag = '';
+    try {
+      permissionFlag = path.join(app.getPath('userData'), '.permissions-requested');
+      if (!fs.existsSync(permissionFlag)) {
+        fs.writeFileSync(permissionFlag, '1');
+        setTimeout(() => void requestAllPermissions(), 800);
+      }
+    } catch {
+      /* ignore */
+    }
 
     if (process.env.TYPECHO_DEBUG) {
       (globalThis as any).__te = {

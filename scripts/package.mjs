@@ -34,7 +34,7 @@ fs.copyFileSync(path.join(root, 'package.json'), path.join(appResourcesPath, 'pa
 for (const item of ['dist', 'assets']) {
   run('ditto', [path.join(root, item), path.join(appResourcesPath, item)]);
 }
-const runtimeModules = ['uiohook-napi', 'node-gyp-build'];
+const runtimeModules = ['uiohook-napi', 'node-gyp-build', 'koffi', '@koromix'];
 fs.mkdirSync(path.join(appResourcesPath, 'node_modules'), { recursive: true });
 for (const name of runtimeModules) {
   const src = path.join(root, 'node_modules', name);

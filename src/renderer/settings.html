@@ -85,7 +85,16 @@
     <div class="card">
       <h2>权限状态</h2>
       <div class="status" id="status"></div>
-      <div class="hint">没有辅助功能权限就无法自动粘贴，会退化成「复制到剪贴板」。</div>
+      <div class="actions" style="margin: 12px 0 0; flex-wrap: wrap">
+        <button id="requestPerms" type="button">重新申请权限</button>
+        <button class="ghost" data-pane="microphone" type="button">麦克风设置</button>
+        <button class="ghost" data-pane="accessibility" type="button">辅助功能设置</button>
+        <button class="ghost" data-pane="input-monitoring" type="button">输入监控设置</button>
+      </div>
+      <div class="hint">
+        录音需要「麦克风」，自动粘贴需要「辅助功能」，用右 Option 单键触发需要「输入监控」。
+        首次启动会自动弹出系统授权申请；若之前点了拒绝，请用上面的按钮或到系统设置里重新打开。
+      </div>
     </div>
 
     <div class="card">

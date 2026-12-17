@@ -30,16 +30,26 @@ type Config = {
   launchAtLogin: boolean;
 };
 
-type Info = { version: string; configPath: string; accessibility: boolean; mic: string };
+type Info = {
+  version: string;
+  configPath: string;
+  accessibility: boolean;
+  mic: string;
+  inputMonitoring: boolean | null;
+};
 
 type Item = { id: string; ts: number; text: string; raw: string; app: string; mode: string; ms: number };
 
 function setStatus(info: Info) {
   const el = $('status');
   const micOk = info.mic === 'granted';
+  const inputOk = info.inputMonitoring === true;
+  const inputText =
+    info.inputMonitoring === null ? '未知' : inputOk ? '已授权' : '未授权';
   el.innerHTML = `
     <span class="pill">麦克风 <b class="${micOk ? 'ok' : 'bad'}">${micOk ? '已授权' : info.mic}</b></span>
     <span class="pill">辅助功能 <b class="${info.accessibility ? 'ok' : 'bad'}">${info.accessibility ? '已授权' : '未授权'}</b></span>
+    <span class="pill">输入监控 <b class="${inputOk ? 'ok' : 'bad'}">${inputText}</b></span>
     <span class="pill">v${info.version}</span>
   `;
 }
@@ -136,6 +146,22 @@ async function save() {
   setStatus(info);
 }
 
+async function requestPerms() {
+  const btn = $<HTMLButtonElement>('requestPerms');
+  btn.disabled = true;
+  try {
+    await window.api.invoke('permissions:request');
+  } finally {
+    btn.disabled = false;
+  }
+  const info = (await window.api.invoke('app:info')) as Info;
+  setStatus(info);
+}
+
+$('requestPerms').addEventListener('click', () => void requestPerms());
+for (const btn of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pane]'))) {
+  btn.addEventListener('click', () => window.api.send('permissions:open', btn.dataset.pane));
+}
 $('save').addEventListener('click', () => void save());
 $('clear').addEventListener('click', async () => {
   await window.api.invoke('history:clear');
