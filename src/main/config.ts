@@ -15,6 +15,7 @@ export type Config = {
   toggleHotkey: string;
   pttEnabled: boolean;
   pttKey: string;
+  pttMode: 'toggle' | 'hold';
   launchAtLogin: boolean;
   maxHistory: number;
 };
@@ -34,6 +35,7 @@ const DEFAULTS: Config = {
   toggleHotkey: 'CommandOrControl+Shift+Space',
   pttEnabled: true,
   pttKey: 'AltRight',
+  pttMode: 'toggle',
   launchAtLogin: false,
   maxHistory: 200,
 };

@@ -26,6 +26,7 @@ type Config = {
   toggleHotkey: string;
   pttEnabled: boolean;
   pttKey: string;
+  pttMode: 'toggle' | 'hold';
   launchAtLogin: boolean;
 };
 
@@ -98,6 +99,7 @@ async function load() {
   $<HTMLInputElement>('commandMode').checked = cfg.commandMode;
   $<HTMLInputElement>('toggleHotkey').value = cfg.toggleHotkey;
   $<HTMLInputElement>('pttEnabled').checked = cfg.pttEnabled;
+  $<HTMLSelectElement>('pttMode').value = cfg.pttMode;
   $<HTMLInputElement>('launchAtLogin').checked = cfg.launchAtLogin;
   fillPttKeys(cfg.pttKey);
 
@@ -120,6 +122,7 @@ function collect(): Partial<Config> {
     toggleHotkey: $<HTMLInputElement>('toggleHotkey').value.trim() || 'CommandOrControl+Shift+Space',
     pttEnabled: $<HTMLInputElement>('pttEnabled').checked,
     pttKey: $<HTMLSelectElement>('pttKey').value,
+    pttMode: $<HTMLSelectElement>('pttMode').value as Config['pttMode'],
     launchAtLogin: $<HTMLInputElement>('launchAtLogin').checked,
   };
 }

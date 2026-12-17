@@ -11,14 +11,14 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  */
 export async function insertText(text: string): Promise<{ ok: boolean; method: 'paste' | 'clipboard' }> {
   if (!text.trim()) return { ok: true, method: 'clipboard' };
-  const prev = clipboard.readText();
-  clipboard.writeText(text);
+  const prev = await clipboard.readText();
+  await clipboard.writeText(text);
   try {
     await exec('osascript', ['-e', 'tell application "System Events" to keystroke "v" using command down'], {
       timeout: 2000,
     });
     await sleep(350);
-    clipboard.writeText(prev);
+    await clipboard.writeText(prev);
     return { ok: true, method: 'paste' };
   } catch {
     // Leave the text on the clipboard so the user can still paste manually.

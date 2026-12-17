@@ -60,12 +60,13 @@ function createTray() {
     : img;
   tray = new Tray(safeImg);
   if (img.isEmpty()) tray.setTitle('🎙');
-  tray.setToolTip('TypeEcho — 按住说话');
-  tray.on('click', () => toggle());
-  tray.on('right-click', () => {
+  tray.setToolTip('TypeEcho — 听写');
+  const showMenu = () => {
     refreshTray();
     tray?.popUpContextMenu(trayMenu ?? undefined);
-  });
+  };
+  tray.on('click', showMenu);
+  tray.on('right-click', showMenu);
   refreshTray();
 }
 
@@ -356,21 +357,29 @@ function applyConfig(cfg: Config) {
 
   stopPtt();
   if (cfg.pttEnabled) {
+    const holdMode = cfg.pttMode === 'hold';
     const started = startPtt(cfg.pttKey, {
       onPress: () => {
-        if (state === 'idle') void startRecording();
+        if (holdMode) {
+          if (state === 'idle') void startRecording();
+        } else {
+          // Toggle mode: press once to start listening, press again to stop and transcribe.
+          toggle();
+        }
       },
       onRelease: () => {
-        if (state === 'recording') void finishRecording();
+        if (holdMode && state === 'recording') void finishRecording();
       },
     });
     if (!started) {
-      notify(`「按住 ${cfg.pttKey} 说话」没启用：需要「输入监控」权限。可先用 ${cfg.toggleHotkey}。`);
+      notify(
+        `「${cfg.pttKey} 触发听写」没启用：需要「输入监控」权限。可先用 ${cfg.toggleHotkey}。`,
+      );
     }
   }
 
   try {
-    app.setLoginItemSettings({ openAtLogin: cfg.launchAtLogin, openAsHidden: true });
+    app.setLoginItemSettings({ openAtLogin: cfg.launchAtLogin });
   } catch {
     /* ignore */
   }
@@ -425,16 +434,21 @@ if (!gotLock) {
   app.on('second-instance', () => openSettings());
 
   app.whenReady().then(() => {
-    if (process.platform === 'darwin') (app as any).dock?.hide();
+    if (process.platform === 'darwin') {
+      (app as any).dock?.hide();
+      (app as any).setActivationPolicy?.('accessory');
+    }
     // Allow microphone access from our own windows (file:// origin).
     const { session } = require('electron') as typeof import('electron');
     session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => {
       cb(permission === 'media');
     });
+    // 先创建菜单栏图标，再读取配置：配置里的 API Key 需要解密，
+    // 首次用新签名启动时系统可能弹出钥匙串授权框，不能让它挡住菜单栏图标。
+    createTray();
     initConfig();
     initHistory(getConfig().maxHistory, app.getPath('userData'));
     registerIpc();
-    createTray();
     createRecorder();
     createOverlay();
     applyConfig(getConfig());

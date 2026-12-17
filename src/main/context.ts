@@ -34,17 +34,17 @@ export async function captureContext(): Promise<FocusContext> {
  * Only called in command mode.
  */
 export async function readSelection(): Promise<string> {
-  const prev = clipboard.readText();
+  const prev = await clipboard.readText();
   try {
     await exec('osascript', ['-e', 'tell application "System Events" to keystroke "c" using command down'], {
       timeout: 1500,
     });
     await sleep(120);
-    const sel = clipboard.readText();
-    clipboard.writeText(prev);
+    const sel = await clipboard.readText();
+    await clipboard.writeText(prev);
     return sel && sel !== prev ? sel : '';
   } catch {
-    clipboard.writeText(prev);
+    await clipboard.writeText(prev);
     return '';
   }
 }

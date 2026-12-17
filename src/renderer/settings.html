@@ -80,7 +80,7 @@
   </head>
   <body>
     <h1>TypeEcho</h1>
-    <div class="sub">按住说话 → 转写 → 自动粘贴。所有 key 只保存在本机（macOS Keychain 加密）。</div>
+    <div class="sub">按一下开始、再按一下结束（或按住说话）→ 转写 → 自动粘贴。所有 key 只保存在本机（macOS Keychain 加密）。</div>
 
     <div class="card">
       <h2>权限状态</h2>
@@ -114,10 +114,17 @@
 
     <div class="card">
       <h2>触发方式</h2>
-      <div class="row"><label class="f">快捷键</label><input id="toggleHotkey" type="text" /></div>
-      <label class="check"><input id="pttEnabled" type="checkbox" /> 按住说话（需要输入监控权限）</label>
-      <div class="row"><label class="f">按住哪个键</label>
+      <div class="row"><label class="f">切换快捷键</label><input id="toggleHotkey" type="text" /></div>
+      <div class="hint">按一下开始录音，再按一下结束并转写（无需一直按住）。</div>
+      <label class="check"><input id="pttEnabled" type="checkbox" /> 启用单个功能键触发（需要输入监控权限）</label>
+      <div class="row"><label class="f">触发键</label>
         <select id="pttKey"></select>
+      </div>
+      <div class="row"><label class="f">触发模式</label>
+        <select id="pttMode">
+          <option value="toggle">按一下开始，再按一下结束（免按住）</option>
+          <option value="hold">按住说话，松开结束</option>
+        </select>
       </div>
       <label class="check"><input id="launchAtLogin" type="checkbox" /> 开机自启</label>
     </div>
